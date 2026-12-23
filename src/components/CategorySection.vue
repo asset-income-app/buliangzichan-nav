@@ -1,10 +1,18 @@
 <template>
   <section class="category-section">
-    <div class="category-header" @click="toggleCollapse">
+    <div 
+      class="category-header" 
+      @click="toggleCollapse"
+      role="button"
+      :aria-expanded="!isCollapsed"
+      tabindex="0"
+      @keydown.enter="toggleCollapse"
+      @keydown.space.prevent="toggleCollapse"
+    >
       <div class="category-icon">{{ category.icon }}</div>
       <h2 class="category-title">{{ category.name }}</h2>
       <span class="category-count">{{ category.links.length }} 个链接</span>
-      <span class="collapse-btn" :class="{ collapsed: isCollapsed }">▼</span>
+      <span class="collapse-btn" :class="{ collapsed: isCollapsed }" aria-hidden="true">▼</span>
     </div>
     
     <transition name="collapse">
@@ -20,14 +28,17 @@
           <div class="link-header">
             <div class="link-title-row">
               <img 
+                v-if="!failedFavicons.has(link.url)"
                 :src="getFavicon(link.url)" 
-                :alt="link.name"
+                :alt="link.name + ' 图标'"
                 class="link-favicon"
-                @error="handleFaviconError"
+                width="20"
+                height="20"
+                @error="handleFaviconError(link.url)"
               />
               <h3 class="link-name">{{ link.name }}</h3>
             </div>
-            <span class="link-arrow">→</span>
+            <span class="link-arrow" aria-hidden="true">→</span>
           </div>
           <p class="link-description">{{ link.description }}</p>
           <div class="link-tags">
@@ -37,6 +48,9 @@
               class="link-tag"
               :class="{ active: activeTag === tag }"
               @click.prevent="onTagClick(tag)"
+              role="button"
+              tabindex="0"
+              @keydown.enter.prevent="onTagClick(tag)"
             >
               {{ tag }}
             </span>
@@ -49,6 +63,9 @@
 
 <script>
 import { ref } from 'vue'
+
+const faviconCache = new Map()
+const MAX_CACHE_SIZE = 100
 
 export default {
   name: 'CategorySection',
@@ -65,22 +82,33 @@ export default {
   emits: ['tag-click'],
   setup(props, { emit }) {
     const isCollapsed = ref(false)
+    const failedFavicons = ref(new Set())
 
     const toggleCollapse = () => {
       isCollapsed.value = !isCollapsed.value
     }
 
     const getFavicon = (url) => {
+      if (faviconCache.has(url)) {
+        return faviconCache.get(url)
+      }
       try {
         const domain = new URL(url).hostname
-        return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+        const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+        if (faviconCache.size >= MAX_CACHE_SIZE) {
+          const firstKey = faviconCache.keys().next().value
+          faviconCache.delete(firstKey)
+        }
+        faviconCache.set(url, faviconUrl)
+        return faviconUrl
       } catch {
+        faviconCache.set(url, '')
         return ''
       }
     }
 
-    const handleFaviconError = (e) => {
-      e.target.style.display = 'none'
+    const handleFaviconError = (url) => {
+      failedFavicons.value = new Set([...failedFavicons.value, url])
     }
 
     const onTagClick = (tag) => {
@@ -89,6 +117,7 @@ export default {
 
     return {
       isCollapsed,
+      failedFavicons,
       toggleCollapse,
       getFavicon,
       handleFaviconError,
@@ -122,6 +151,12 @@ export default {
   color: #667eea;
 }
 
+.category-header:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .category-icon {
   font-size: 32px;
   width: 50px;
@@ -153,7 +188,7 @@ export default {
 .collapse-btn {
   color: #999;
   font-size: 14px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, color 0.3s ease;
   flex-shrink: 0;
 }
 
@@ -186,7 +221,7 @@ export default {
   border-radius: 12px;
   padding: 20px;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -196,6 +231,11 @@ export default {
   border-color: #667eea;
   box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
   transform: translateY(-3px);
+}
+
+.link-card:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
 }
 
 .link-header {
@@ -212,8 +252,6 @@ export default {
 }
 
 .link-favicon {
-  width: 20px;
-  height: 20px;
   border-radius: 4px;
   flex-shrink: 0;
   object-fit: contain;
@@ -259,7 +297,7 @@ export default {
   padding: 3px 10px;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .link-tag:hover {
@@ -270,6 +308,11 @@ export default {
 .link-tag.active {
   background: #e74c3c;
   box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+}
+
+.link-tag:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 @media (max-width: 768px) {

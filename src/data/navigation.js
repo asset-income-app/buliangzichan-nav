@@ -86,25 +86,25 @@ export const navigationData = [
     links: [
       {
         name: '山东省金融资产管理股份有限公司',
-        url: 'https://www.sdfamc.com/',
+        url: 'https://www.amcsd.cn/',
         description: '山东省地方AMC，山东省不良资产处置主力机构',
         tags: ['地方AMC', '山东']
       },
       {
         name: '上海国有资产经营有限公司',
-        url: 'https://www.shanghaimc.com/',
+        url: 'https://www.ssaocorp.com/',
         description: '上海市地方AMC，上海国际集团旗下',
         tags: ['地方AMC', '上海']
       },
       {
         name: '浙江省浙商资产管理有限公司',
-        url: 'https://www.zszc.com.cn/',
+        url: 'https://www.zsamc.com/',
         description: '浙江省地方AMC，浙江省不良资产处置平台',
         tags: ['地方AMC', '浙江']
       },
       {
         name: '广东粤财资产管理有限公司',
-        url: 'https://www.yuecai.com/',
+        url: 'https://www.utrustamc.com/',
         description: '广东省地方AMC，广东粤财投资控股旗下',
         tags: ['地方AMC', '广东']
       },
@@ -116,19 +116,19 @@ export const navigationData = [
       },
       {
         name: '北京市国通资产管理有限责任公司',
-        url: 'https://www.gtamc.com.cn/',
+        url: 'https://www.bsam.com.cn/bjgtamc/',
         description: '北京市地方AMC，北京国资经营中心旗下',
         tags: ['地方AMC', '北京']
       },
       {
         name: '天津津融资产管理有限公司',
-        url: 'https://www.tjjramc.com/',
-        description: '天津市地方AMC，天津市不良资产处置平台',
+        url: 'https://www.tjfis.com/',
+        description: '天津市地方AMC，津融集团旗下不良资产处置平台',
         tags: ['地方AMC', '天津']
       },
       {
         name: '重庆渝康资产经营管理有限公司',
-        url: 'https://www.yukamc.com/',
+        url: 'https://www.crykasset.com/',
         description: '重庆市地方AMC，重庆市不良资产处置平台',
         tags: ['地方AMC', '重庆']
       }
@@ -141,20 +141,20 @@ export const navigationData = [
     links: [
       {
         name: '银行业信贷资产登记流转中心',
-        url: 'https://www.ylreg.com/',
+        url: 'https://www.yindeng.com.cn/',
         description: '银行业信贷资产登记流转中心，信贷资产流转平台（银登中心）',
         tags: ['流转', '登记']
       },
       {
         name: '北京金融资产交易所',
-        url: 'https://www.cbae.com.cn/',
-        description: '北京金融资产交易所，金融资产交易平台',
+        url: 'https://www.cfae.cn/',
+        description: '北京金融资产交易所，金融资产交易平台（北金所）',
         tags: ['交易', '北京']
       },
       {
         name: '天津金融资产交易所',
         url: 'https://www.tjfae.com/',
-        description: '天津金融资产交易所，北方重要金融资产交易平台',
+        description: '天津金融资产交易所，北方重要金融资产交易平台（天金所）',
         tags: ['交易', '天津']
       },
       {
@@ -165,15 +165,9 @@ export const navigationData = [
       },
       {
         name: '深圳联合产权交易所',
-        url: 'https://www.szcq.com/',
+        url: 'https://www.sotcbb.com/',
         description: '深圳联合产权交易所，华南地区产权交易平台',
         tags: ['产权', '深圳']
-      },
-      {
-        name: '重庆金融资产交易所',
-        url: 'https://www.cqfae.com/',
-        description: '重庆金融资产交易所，西南地区金融资产交易平台',
-        tags: ['交易', '重庆']
       },
       {
         name: '阿里拍卖-资产交易',
@@ -257,7 +251,7 @@ export const navigationData = [
       },
       {
         name: '全国法院失信被执行人名单',
-        url: 'http://shixin.court.gov.cn/',
+        url: 'https://zxgk.court.gov.cn/shixin/',
         description: '全国法院失信被执行人名单查询系统',
         tags: ['失信', '查询']
       },
@@ -448,7 +442,7 @@ export const navigationData = [
       },
       {
         name: '北京中企华资产评估',
-        url: 'https://www.qzhcpv.com/',
+        url: 'http://www.chinacea.com/',
         description: '北京中企华资产评估有限责任公司，资产评估服务',
         tags: ['评估', '估值']
       },

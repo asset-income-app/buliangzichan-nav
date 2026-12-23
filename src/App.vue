@@ -8,9 +8,11 @@
         </div>
         <div class="search-box">
           <input 
-            v-model="searchQuery" 
+            v-model="searchInput" 
             type="text" 
             placeholder="搜索导航..." 
+            aria-label="搜索导航链接"
+            @input="onSearchInput"
           />
         </div>
       </div>
@@ -36,6 +38,7 @@
               class="tag-filter-btn"
               :class="{ active: activeTag === '' }"
               @click="activeTag = ''"
+              aria-label="显示全部"
             >
               全部
             </button>
@@ -45,6 +48,8 @@
               class="tag-filter-btn"
               :class="{ active: activeTag === tag }"
               @click="activeTag = tag"
+              :aria-label="'筛选标签: ' + tag"
+              :aria-pressed="activeTag === tag"
             >
               {{ tag }}
             </button>
@@ -61,8 +66,8 @@
           />
         </div>
 
-        <div v-if="filteredCategories.length === 0" class="no-results">
-          <p>未找到相关导航，请尝试其他关键词</p>
+        <div v-if="filteredCategories.length === 0" class="no-results" role="status">
+          <p>{{ noResultText }}</p>
         </div>
       </div>
     </main>
@@ -72,7 +77,7 @@
         v-if="showBackTop" 
         class="back-top" 
         @click="scrollToTop"
-        title="回到顶部"
+        aria-label="回到顶部"
       >
         ↑
       </button>
@@ -80,7 +85,7 @@
 
     <footer class="footer">
       <div class="container">
-        <p>&copy; 2024 不良资产行业导航 | 专注不良资产领域信息服务</p>
+        <p>&copy; {{ currentYear }} 不良资产行业导航 | 专注不良资产领域信息服务</p>
       </div>
     </footer>
   </div>
@@ -91,16 +96,28 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import CategorySection from './components/CategorySection.vue'
 import { navigationData } from './data/navigation.js'
 
+let debounceTimer = null
+
 export default {
   name: 'App',
   components: {
     CategorySection
   },
   setup() {
+    const searchInput = ref('')
     const searchQuery = ref('')
     const activeTag = ref('')
     const showBackTop = ref(false)
     const categories = ref(navigationData)
+
+    const currentYear = computed(() => new Date().getFullYear())
+
+    const onSearchInput = () => {
+      clearTimeout(debounceTimer)
+      debounceTimer = setTimeout(() => {
+        searchQuery.value = searchInput.value
+      }, 200)
+    }
 
     const allTags = computed(() => {
       const tagSet = new Set()
@@ -120,29 +137,36 @@ export default {
           const filteredLinks = category.links.filter(link => 
             link.tags.includes(activeTag.value)
           )
-          if (filteredLinks.length > 0) {
-            return { ...category, links: filteredLinks }
-          }
-          return null
+          return filteredLinks.length > 0 ? { ...category, links: filteredLinks } : null
         }).filter(Boolean)
       }
 
       if (searchQuery.value.trim()) {
-        const query = searchQuery.value.toLowerCase()
+        const query = searchQuery.value.toLowerCase().trim()
         result = result.map(category => {
           const filteredLinks = category.links.filter(link => 
             link.name.toLowerCase().includes(query) ||
             link.description.toLowerCase().includes(query) ||
             link.url.toLowerCase().includes(query)
           )
-          if (filteredLinks.length > 0) {
-            return { ...category, links: filteredLinks }
-          }
-          return null
+          return filteredLinks.length > 0 ? { ...category, links: filteredLinks } : null
         }).filter(Boolean)
       }
 
       return result
+    })
+
+    const noResultText = computed(() => {
+      if (activeTag.value && searchQuery.value.trim()) {
+        return `未找到同时匹配标签"${activeTag.value}"和关键词"${searchQuery.value}"的导航`
+      }
+      if (activeTag.value) {
+        return `未找到标签"${activeTag.value}"相关的导航`
+      }
+      if (searchQuery.value.trim()) {
+        return `未找到关键词"${searchQuery.value}"相关的导航，请尝试其他关键词`
+      }
+      return '未找到相关导航'
     })
 
     const totalLinks = computed(() => {
@@ -164,14 +188,16 @@ export default {
     }
 
     onMounted(() => {
-      window.addEventListener('scroll', handleScroll)
+      window.addEventListener('scroll', handleScroll, { passive: true })
     })
 
     onUnmounted(() => {
       window.removeEventListener('scroll', handleScroll)
+      clearTimeout(debounceTimer)
     })
 
     return {
+      searchInput,
       searchQuery,
       activeTag,
       showBackTop,
@@ -179,15 +205,20 @@ export default {
       filteredCategories,
       totalLinks,
       allTags,
+      currentYear,
+      noResultText,
       handleTagClick,
-      scrollToTop
+      scrollToTop,
+      onSearchInput
     }
   }
 }
 </script>
 
 <style>
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -251,7 +282,7 @@ body {
   border: 2px solid #e0e0e0;
   border-radius: 25px;
   font-size: 14px;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   outline: none;
 }
 
@@ -325,7 +356,7 @@ body {
   color: #555;
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
 .tag-filter-btn:hover {
@@ -368,7 +399,7 @@ body {
   border: none;
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   z-index: 99;
   display: flex;
   align-items: center;
